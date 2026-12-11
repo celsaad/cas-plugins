@@ -1,0 +1,12 @@
+{
+  "name": "cas",
+  "owner": { "name": "celsaad" },
+  "metadata": { "description": "Personal Claude Code plugins." },
+  "plugins": [
+    {
+      "name": "cas",
+      "source": "./plugins/cas",
+      "description": "/cas:cas-ship — ship one decided change end to end: an implementer subagent in its own worktree, code-review until reviewers agree, PR, and at most 3 CodeRabbit rounds. Needs mattpocock-skills@claude-plugins-official."
+    }
+  ]
+}
