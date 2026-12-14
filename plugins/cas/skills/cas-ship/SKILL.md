@@ -16,6 +16,7 @@ Start one subagent (Agent tool, `general-purpose`, `isolation: "worktree"`) with
 - **Repo rules:** read the root `AGENTS.md`/`CLAUDE.md` and the area `AGENTS.md` before editing; one command per Bash call; never bypass the repo's gates or hooks.
 - **Branch:** fetch the default branch and branch from it (`<user-prefix>/<short-name>`), not from the worktree's starting branch.
 - **Standing constraints** the user has set for this effort (for example "no business logic changes").
+- **Frontend states**, if the change touches the frontend: every new or changed view that loads data or waits on an action needs a loading state and an error fallback (a clear message and, where it makes sense, a retry), not a blank screen or a crash. Follow the patterns the codebase already uses for these. If the spec doesn't say what they should look like, pick the existing pattern and list it under deviations.
 - **The workflow:** steps 2 and 3 below, verbatim.
 - **The report:** PR URL and branch, review rounds and what each changed, check results, local tests run, deviations from the spec, anything unverified. Under 400 words.
 
@@ -34,7 +35,7 @@ When the code is ready, run the `mattpocock-skills:code-review` skill on the dif
 
 ## 4. After the PR opens (in the main session)
 
-- Check the PR against the spec yourself: read the diff, don't trust the report.
+- Check the PR against the spec yourself: read the diff, don't trust the report. For frontend work, confirm the loading and error states are there.
 - Bind the PR with the app's PR tools if available. Don't poll CI or reviews; wait for events.
 - **CodeRabbit: address at most 3 review rounds.** After the third, change code only for findings that are high impact or high priority (correctness, data loss, security, tenancy, user-facing breakage). Answer or resolve the rest with a short reply, since open CodeRabbit comments block merge.
 - Fix red CI that the change caused; for a red shard, re-run the same SHA before calling it flaky.
