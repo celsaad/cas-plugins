@@ -4,9 +4,9 @@ Personal Claude Code plugin marketplace.
 
 | Plugin | Skills |
 | ------ | ------ |
-| `cas`  | `/cas:cas-ship` |
+| `cas`  | `/cas:ship` |
 
-`cas-ship` runs `mattpocock-skills:code-review`, so install that plugin too.
+`ship` runs `mattpocock-skills:code-review`, so install that plugin too.
 
 ## Install
 

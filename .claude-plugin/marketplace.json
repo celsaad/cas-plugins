@@ -6,7 +6,7 @@
     {
       "name": "cas",
       "source": "./plugins/cas",
-      "description": "/cas:cas-ship — ship one decided change end to end: an implementer subagent in its own worktree opens the PR, two reviewer agents loop until both approve, then at most 3 CodeRabbit rounds. Needs mattpocock-skills@claude-plugins-official."
+      "description": "/cas:ship — ship one decided change end to end: an implementer subagent in its own worktree opens the PR, two reviewer agents loop until both approve, then at most 3 CodeRabbit rounds. Needs mattpocock-skills@claude-plugins-official."
     }
   ]
 }

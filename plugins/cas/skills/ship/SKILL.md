@@ -1,10 +1,10 @@
 ---
-name: cas-ship
+name: ship
 description: "Ship a decided change: worktree implementer, two-reviewer loop until both approve, PR, then at most 3 CodeRabbit rounds."
 disable-model-invocation: true
 ---
 
-# cas-ship
+# ship
 
 Take one **decided** change (a plan section, a spec, an issue, or a clear ask) to an open pull request that two reviewers approve on its latest commit. The user merges; you never do.
 
