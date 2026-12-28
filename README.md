@@ -4,13 +4,13 @@ Personal Claude Code plugin marketplace.
 
 | Plugin | Skills |
 | ------ | ------ |
-| `cas`  | `/cas:cas-ship` |
+| `cas`  | `/cas:ship` |
 
-`cas-ship` runs `mattpocock-skills:code-review`, so install that plugin too.
+`ship` runs `mattpocock-skills:code-review`, so install that plugin too.
 
 If the current repo has its own `ship` or `implement` command (in `.claude/`, or from
-a plugin its `.claude/settings.json` enables), `cas-ship` uses that for the
-implementation and adds its review loop on top. Otherwise a subagent implements the change.
+a plugin its `.claude/settings.json` enables), `/cas:ship` uses it for the implementation
+and adds its review loop on top. Otherwise a subagent implements the change.
 
 ## Install
 
