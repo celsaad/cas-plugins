@@ -21,7 +21,7 @@ Look for a command or skill named exactly `ship`, or failing that `implement`, t
 - in the repo: `.claude/skills/<name>/SKILL.md` or `.claude/commands/<name>.md`;
 - in a plugin that the repo's committed `.claude/settings.json` enables (`enabledPlugins`), for example `luzid-harness:ship`.
 
-Nothing else counts: not this skill (`cas:ship`), not Claude Code's built-in `/ship`, not commands from `~/.claude` or plugins only the user enabled. Say which implementer you picked, then follow 1a if you found one and 1b if not.
+Nothing else counts: not this skill (`cas:ship`), not Claude Code's built-in `/ship`, not `mattpocock-skills` (this skill's own dependency), not commands from `~/.claude` or plugins only the user enabled. Say which implementer you picked, then follow 1a if you found one and 1b if not.
 
 **Done when** there is an open PR for the change and, for 1b, the report is in hand.
 
@@ -32,8 +32,10 @@ Run it in the main session with the Skill tool: it may need to ask the user some
 - It owns the implementation, the PR and its own checkpoints. Follow its steps as written, and put its questions to the user instead of answering them.
 - It may request reviewers by its own rules. When that is a separate step, hold it until step 2 is done, then run it.
 - Merging and auto-merge stay with the user, whatever it says.
-- If it finishes the change without opening a PR, do steps 3 to 5 of the [Implementer workflow](#implementer-workflow) yourself.
+- If it finishes the change without opening a PR, first make sure the work sits on its own branch, cut from the fetched default branch with the repo's prefix and holding only this change. If it doesn't, create that branch and move the edits and any commits there; never push the default branch. Then do steps 3 to 5 of the [Implementer workflow](#implementer-workflow) yourself.
 - If it ends without a code change (for example it routes the work to scoping or triage), stop and tell the user. Don't fall back to 1b.
+
+Its final report is not yours: once the PR is open and its steps are done, continue at step 2.
 
 ### 1b. A subagent
 
@@ -66,7 +68,7 @@ When both have reported, a **round** gives each finding one disposition:
 
 Send the fixes back to the implementer (`SendMessage`, same agent, so its worktree and context carry over), or make them yourself in its worktree for small ones. After 1a there is no implementer to message: make them yourself, on the PR's branch. Push them as one commit. Then message each reviewer (same agent) with that commit and what was fixed, deferred and answered, and ask it to review only that commit.
 
-**Done when** both reviewers _approve_ the latest commit with no open findings. If round 3 still disagrees, stop and put the disagreement to the user.
+**Done when** both reviewers _approve_ the latest commit with no open findings. If round 3 still disagrees, stop and put the disagreement to the user. Once they approve, run any reviewer request you held in 1a.
 
 ## 3. CodeRabbit and CI
 
@@ -79,7 +81,7 @@ This step needs something that wakes you on PR events (the desktop app's PR moni
 
 ## 4. Report
 
-Tell the user once: which implementer ran; the PR link; what reviewers and CodeRabbit raised and what changed for it; what was deferred and where; CI state; what is left for them (approval, merge).
+Tell the user once: which implementer ran; the PR link; what reviewers and CodeRabbit raised and what changed for it; what was deferred and where; CI state; who was asked to review, if anyone; what is left for them (approval, merge).
 
 ## Implementer workflow
 
