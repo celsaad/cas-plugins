@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # ship
 
-Take one **decided** change (a plan section, a spec, an issue, or a clear ask) to a **merge-ready** pull request: approved by every reviewer agent, rebased on the default branch and green in CI, all on the same head commit. The user merges; you never do.
+Take one **decided** change (a plan section, a spec, an issue, or a clear ask) to a **merge-ready** pull request: approved by every reviewer agent, rebased as step 3 asks, and green in CI (or the repo has no CI), all on the same head commit. The user merges; you never do.
 
-From the end of step 0 the run is **unattended**: collect questions for the report. Two things still reach the user live: questions the repo's own command asks (1a), and the points where a step says to stop.
+From the end of step 0 the run is **unattended**: collect questions for the report. Only 1a's exchanges with the user (its command's questions, or asking them to type it) and a **stop** still reach the user live. A stop ends the loop it is in and goes to step 5, so the report always runs.
 
 ## 0. Check it is decided
 
@@ -25,11 +25,11 @@ Look for a command or skill named exactly `ship`, or failing that `implement`, t
 
 Nothing else counts: not this skill (`cas:ship`), not Claude Code's built-in `/ship`, not `mattpocock-skills` (its `implement` is generic, not the repo's own), not commands from `~/.claude` or plugins only the user enabled. Say which implementer you picked, then follow 1a if you found one and 1b if not.
 
-**Done when** there is an open PR for the change, you hold the **evidence** (each gate's command and result, each new test's red run, and every gate or device check that could not run, marked **unchecked** with the reason) and, for 1b, the report is in hand.
+**Done when** there is an open PR for the change, you hold the **evidence** (each gate's command and result, each new test's red run, and anything that could not run or was not shown, marked **unchecked** with the reason) and, for 1b, the report is in hand.
 
 ### 1a. The repo's command
 
-Run it in the main session with the Skill tool: it may need to ask the user something, and a subagent can't. Pass it the spec, every decision already made and the user's standing constraints. If only the user can invoke it, ask them to type it and resume here when it is done.
+Run it in the main session with the Skill tool: it may need to ask the user something, and a subagent can't. Pass it the spec, every decision already made and the user's standing constraints, and ask it to keep the evidence. If only the user can invoke it, ask them to type it and resume here when it is done.
 
 - It owns the implementation, the PR and its own checkpoints. Follow its steps as written, and put its questions to the user instead of answering them.
 - It may request reviewers by its own rules. When that is a separate step, hold it for step 4.
@@ -37,7 +37,7 @@ Run it in the main session with the Skill tool: it may need to ask the user some
 - If it finishes the change without opening a PR, first make sure the work sits on its own branch, cut from the fetched default branch with the repo's prefix and holding only this change. If it doesn't, create that branch and move the edits and any commits there; never push the default branch. Then do steps 3 to 5 of the [Implementer workflow](#implementer-workflow) yourself.
 - If it ends without a code change (for example it routes the work to scoping or triage), stop and tell the user. Don't fall back to 1b.
 
-Its final report is not yours: once the PR is open and its steps are done, continue at step 2.
+Its final report is not yours: once the PR is open and its steps are done, add an **Evidence** section to the PR body if it has none, and continue at step 2.
 
 ### 1b. A subagent
 
@@ -49,7 +49,7 @@ Start one subagent (Agent tool, `general-purpose`, `isolation: "worktree"`). It 
 - **The workflow:** the [Implementer workflow](#implementer-workflow) section below, pasted whole.
 - **The report:** PR URL, branch and worktree path, the evidence list, deviations from the spec. Under 400 words.
 
-Wait for its report; your work resumes at step 2.
+Wait for its report; your work resumes at step 2. If it comes back without a PR, send it back once with what is missing, then stop.
 
 ## 2. Review loop (main session)
 
@@ -61,7 +61,7 @@ Spawn the reviewers yourself (`general-purpose`), in the background, in one mess
 
 - **Standards:** the repo's documented house rules, citing the rule for each breach. Undocumented code smells are nits. Skip what tooling enforces.
 - **Spec:** every decision in the spec is implemented, and nothing was built that it didn't ask for. Quote the spec line for each finding.
-- **Correctness:** behaviour under the diff; edge, error and empty branches; whether each new or changed test goes red against the bug it pins. Give this one `isolation: "worktree"` and have it check out the PR head detached, since it breaks code to see tests go red. It runs targeted tests only.
+- **Correctness:** behaviour under the diff; edge, error and empty branches; whether each new or changed test goes red against the bug it pins. Give this one `isolation: "worktree"` and have it check out the PR head detached, since it breaks code to see tests go red. Before each later round it discards its edits and checks out the new head. It runs targeted tests only.
 - **Security**, only when the diff touches an attack surface: untrusted input, auth or tenancy, permissions, secrets, dependencies, CI workflows. It looks for exploitable paths the diff opens.
 
 Each brief carries the PR, the head SHA, the fixed point, the spec text and the lens. It asks for findings as `file:line`, a failure scenario and a severity, ending in an explicit _approve_ or _not yet_. **Important** is a defect, a broken house rule or a missed point of the spec; **nit** is anything else. Only important findings block approval. A reviewer that lacks something reports that as a finding. Reviewers skip the slow full build; CI runs it.
@@ -69,26 +69,32 @@ Each brief carries the PR, the head SHA, the fixed point, the spec text and the 
 When all have reported, a **round** gives each finding one disposition:
 
 - **fix** it (nits only when cheap);
-- **defer** it: add it to a _Deferred_ list in the PR body;
+- **defer** it: collect it for the report;
 - **answer** it, with the reason it stands.
 
-Send the fixes back to the implementer (`SendMessage`, same agent, so its worktree and context carry over), or make them yourself in its worktree for small ones. After 1a there is no implementer to message: make them yourself, on the PR's branch. Push them as one commit. Then message each reviewer (same agent) with that commit and every disposition, and ask it to review that commit and confirm each answered finding stands answered.
+Send the fixes back to the implementer (`SendMessage`, same agent, so its worktree and context carry over), or make them yourself in its worktree for small ones. After 1a there is no implementer to message: make them yourself, on the PR's branch. Push them as one commit, and update the PR's Evidence for the gates and tests it touched. Then message each reviewer (same agent) with that commit and every disposition, and ask it to review that commit and accept or reject each deferral and answer. A finding is **closed** when its fix is approved, or its reviewer accepts the deferral or answer.
 
-**Done when** every reviewer _approves_ the head commit with no open important finding. If round 3 still disagrees, stop and put the disagreement to the user.
+**Done when** every reviewer _approves_ the head commit with every important finding closed. If round 3 still disagrees, stop and put the disagreement to the user.
 
 ## 3. Rebase, CI and CodeRabbit
 
-Any code change in this step voids approval: send it to the reviewers as a round, counted afresh from 1.
+Any code change in this step voids approval: take it through the step 2 loop, then return here for CI on the new head. Each change that starts here gets its own three rounds; fixes made inside those rounds continue the count.
 
-1. **Rebase.** Fetch, and if the default branch has moved, rebase onto it in the worktree that holds the branch, then push with `--force-with-lease`. Approval carries over a rebase that `git range-diff` shows left every commit unchanged; a conflict resolution is a code change. Rebase again only if the PR later conflicts with the default branch; otherwise a newer default branch goes in the report.
-2. **CI.** Run `gh pr checks --watch` in the background on the head commit. Checks can take a minute to register after a push; a repo with no CI is reported as such. Fix red CI the change caused. For a red shard, re-run the same SHA before calling it flaky. Stop and report when the same failure survives two fixes, or the diff can't explain it.
-3. **CodeRabbit**, if the repo uses it: at most 3 rounds, counting any the repo's command already handled. After the third, change code only for high-impact findings (correctness, data loss, security, tenancy, user-facing breakage). Reply to and resolve the rest briefly, since open CodeRabbit threads block merge. Waiting for it needs something that wakes you on PR events (the desktop app's PR monitoring: bind the PR with its PR tools). Without that, handle the threads already open once CI finishes, and have the report tell the user to run `/steward` or watch the PR for later ones.
+1. **Rebase.** Fetch, and if the default branch has moved, check that the local branch contains `origin/<branch>` (someone may have pushed to it), rebase in the worktree that holds the branch, then push with `--force-with-lease`. Approval carries over a rebase that `git range-diff` shows left every commit unchanged. A conflict resolution is a code change with no commit of its own: send reviewers the new head SHA, a recomputed fixed point and the `git range-diff` output. Rebase again only if the PR later conflicts with the default branch; otherwise a newer default branch goes in the report.
+2. **CI.** Run `gh pr checks --watch` in the background on the head commit. It exits at once with "no checks reported" when none have registered: if the repo has CI, retry for a few minutes, and confirm the expected workflows are all listed before trusting green. Fix red CI the change caused. For a red shard, re-run the same SHA before calling it flaky. Stop and report when the same failure survives two fixes, or the diff can't explain it.
+3. **CodeRabbit**, if the repo uses it: at most 3 rounds, counting any the repo's command already handled.
+   - After the third, change code only for high-impact findings (correctness, data loss, security, tenancy, user-facing breakage). Reply to and resolve the rest briefly, since open CodeRabbit threads block merge.
+   - Waiting for it needs something that wakes you on PR events (the desktop app's PR monitoring: bind the PR with its PR tools). Without that, handle the threads already open once CI finishes, then hand it to the user: the report tells them to run `/steward` or watch the PR for later ones.
 
-**Done when** the PR is merge-ready on its head commit, and CodeRabbit's rounds are used, it has no open threads, or it is handed to the user; or a stop above fired.
+CodeRabbit is **settled** when the repo doesn't use it, or it has reviewed the PR and has no open threads.
+
+**Done when** the PR is merge-ready and CodeRabbit is settled or handed to the user; or a stop fired.
 
 ## 4. Request reviewers
 
-If the PR is merge-ready, run any reviewer request you held in 1a, so people are asked to read the final code. Otherwise leave it held and say so in the report.
+If the PR is merge-ready and CodeRabbit is settled, run any reviewer request you held in 1a, so people are asked to read the final code. Otherwise leave it held.
+
+**Done when** each held request is sent, or noted for the report with what it waits on.
 
 ## 5. Report
 
@@ -102,8 +108,10 @@ Then tell the user once:
 - what was **deferred**, and where;
 - every **unchecked** gate or device check, and why;
 - CI state, and whether the default branch has moved since the rebase;
-- who was asked to review, if anyone, and what is left for them (approval, merge);
+- who was asked to review, any request still held and why, and what is left for them (approval, merge);
 - the questions collected during the run.
+
+**Done when** every deferral is filed or listed, and every line above is covered or doesn't apply.
 
 ## Implementer workflow
 
