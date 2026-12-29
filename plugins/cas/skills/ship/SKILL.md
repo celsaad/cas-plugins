@@ -37,7 +37,7 @@ Run it in the main session with the Skill tool: it may need to ask the user some
 - If it finishes the change without opening a PR, first make sure the work sits on its own branch, cut from the fetched default branch with the repo's prefix and holding only this change. If it doesn't, create that branch and move the edits and any commits there; never push the default branch. Then do steps 3 to 5 of the [Implementer workflow](#implementer-workflow) yourself.
 - If it ends without a code change (for example it routes the work to scoping or triage), stop and tell the user. Don't fall back to 1b.
 
-Its final report is not yours: once the PR is open and its steps are done, add an **Evidence** section to the PR body if it has none, and continue at step 2.
+Its final report is not yours: once the PR is open and its steps are done, add or complete an **Evidence** section in the PR body, and continue at step 2.
 
 ### 1b. A subagent
 
@@ -80,13 +80,14 @@ Send the fixes back to the implementer (`SendMessage`, same agent, so its worktr
 
 Any code change in this step voids approval: take it through the step 2 loop, then return here for CI on the new head. Each change that starts here gets its own three rounds; fixes made inside those rounds continue the count.
 
-1. **Rebase.** Fetch, and if the default branch has moved, check that the local branch contains `origin/<branch>` (someone may have pushed to it), rebase in the worktree that holds the branch, then push with `--force-with-lease`. Approval carries over a rebase that `git range-diff` shows left every commit unchanged. A conflict resolution is a code change with no commit of its own: send reviewers the new head SHA, a recomputed fixed point and the `git range-diff` output. Rebase again only if the PR later conflicts with the default branch; otherwise a newer default branch goes in the report.
+1. **Rebase.** Fetch, and if the default branch has moved, check that the local branch contains `origin/<branch>` (if someone pushed to it, bring their commits in first and treat them as a code change), rebase in the worktree that holds the branch, then push with `--force-with-lease`. Approval carries over a rebase that `git range-diff` shows left every commit unchanged. A conflict resolution is a code change with no commit of its own: send reviewers the new head SHA, a recomputed fixed point and the `git range-diff` output. Rebase again only if the PR later conflicts with the default branch; otherwise a newer default branch goes in the report.
 2. **CI.** Run `gh pr checks --watch` in the background on the head commit. It exits at once with "no checks reported" when none have registered: if the repo has CI, retry for a few minutes, and confirm the expected workflows are all listed before trusting green. Fix red CI the change caused. For a red shard, re-run the same SHA before calling it flaky. Stop and report when the same failure survives two fixes, or the diff can't explain it.
 3. **CodeRabbit**, if the repo uses it: at most 3 rounds, counting any the repo's command already handled.
    - After the third, change code only for high-impact findings (correctness, data loss, security, tenancy, user-facing breakage). Reply to and resolve the rest briefly, since open CodeRabbit threads block merge.
-   - Waiting for it needs something that wakes you on PR events (the desktop app's PR monitoring: bind the PR with its PR tools). Without that, handle the threads already open once CI finishes, then hand it to the user: the report tells them to run `/steward` or watch the PR for later ones.
+   - Waiting for it needs something that wakes you on PR events (the desktop app's PR monitoring: bind the PR with its PR tools). Set a 20-minute background timer when CI finishes, since a skipped review sends no event.
+   - **Hand it to the user** when there is no such monitoring, when it says it is skipping or paused, or when the timer ends with no review of the head commit. Handle the threads already open first; the report tells the user to run `/steward` or watch the PR for later ones.
 
-CodeRabbit is **settled** when the repo doesn't use it, or it has reviewed the PR and has no open threads.
+CodeRabbit is **settled** when the repo doesn't use it, or it has no open threads and has either reviewed the head commit or used its rounds.
 
 **Done when** the PR is merge-ready and CodeRabbit is settled or handed to the user; or a stop fired.
 
@@ -104,7 +105,7 @@ Then tell the user once:
 
 - the PR link, which implementer ran, and whether it is merge-ready on its head commit or what stopped it;
 - what the reviewers and CodeRabbit raised, and what changed for it;
-- every **answered** finding with its reason, since those are where a reviewer was overruled;
+- every **answered** finding, with its reason and whether its reviewer accepted it;
 - what was **deferred**, and where;
 - every **unchecked** gate or device check, and why;
 - CI state, and whether the default branch has moved since the rebase;
