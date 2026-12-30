@@ -4,7 +4,7 @@ Personal Claude Code plugin marketplace.
 
 | Plugin | Skills |
 | ------ | ------ |
-| `cas`  | `/cas:ship` |
+| `cas`  | `/cas:ship`, `/cas:panel` |
 
 `ship` takes one decided change to a merge-ready PR: approved by reviewer agents, rebased and
 green in CI on the same head commit. It briefs its reviewers itself and needs no other plugin.
@@ -12,6 +12,16 @@ green in CI on the same head commit. It briefs its reviewers itself and needs no
 If the current repo has its own `ship` or `implement` command (in `.claude/`, or from
 a plugin its `.claude/settings.json` enables), `/cas:ship` uses it for the implementation
 and adds its review loop on top. Otherwise a subagent implements the change.
+
+`panel` reviews a design doc, plan or spec with a panel of independent reviewer agents: by
+default 5 staff engineers, one of them a contrarian who argues for cancelling it, over 3 rounds.
+It revises the doc between rounds and reports what is still open. It starts about 15 agents, and
+it is not for code diffs or pull requests.
+
+```
+/cas:panel docs/my-design.md
+/cas:panel docs/my-design.md, 2 rounds, 4 seats, background in docs/research/
+```
 
 ## Install
 

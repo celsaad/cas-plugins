@@ -6,7 +6,7 @@
     {
       "name": "cas",
       "source": "./plugins/cas",
-      "description": "/cas:ship — ship one decided change end to end: the repo's own ship/implement command, or an implementer subagent in its own worktree, opens the PR, reviewer agents loop until all approve, then rebase, CI and at most 3 CodeRabbit rounds."
+      "description": "/cas:ship — ship one decided change end to end: the repo's own ship/implement command, or an implementer subagent in its own worktree, opens the PR, reviewer agents loop until all approve, then rebase, CI and at most 3 CodeRabbit rounds. /cas:panel — review a design doc or plan with a panel of independent reviewer agents, one a contrarian, over several rounds, revising it in between."
     }
   ]
 }
