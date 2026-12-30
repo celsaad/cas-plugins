@@ -15,8 +15,8 @@ and adds its review loop on top. Otherwise a subagent implements the change.
 
 `panel` reviews a design doc, plan or spec with a panel of independent reviewer agents: by
 default 5 staff engineers, one of them a contrarian who argues for cancelling it, over 3 rounds.
-It revises the doc between rounds and reports what is still open. It starts about 15 agents, and
-it is not for code diffs or pull requests.
+It revises the doc between rounds and reports what is still open. By default it starts about 15
+agents. It is not for code diffs or pull requests.
 
 ```
 /cas:panel docs/my-design.md
