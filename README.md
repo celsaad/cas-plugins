@@ -15,7 +15,7 @@ and adds its review loop on top. Otherwise a subagent implements the change.
 
 `review` checks a pull request, a branch or uncommitted changes with independent reviewer agents:
 standards, spec and correctness, plus security when the change touches an attack surface. It
-confirms each important finding in the code before reporting it, and changes and posts nothing.
+confirms each important finding in the code before reporting it, changes nothing, and posts only when asked.
 
 ```
 /cas:review 123
