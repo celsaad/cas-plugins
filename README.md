@@ -4,7 +4,7 @@ Personal Claude Code plugin marketplace.
 
 | Plugin | Skills |
 | ------ | ------ |
-| `cas`  | `/cas:ship`, `/cas:review`, `/cas:panel` |
+| `cas`  | `/cas:ship`, `/cas:review`, `/cas:panel`, `/cas:bakeoff` |
 
 `ship` takes one decided change to a merge-ready PR: approved by reviewer agents, rebased and
 green in CI on the same head commit. Its first review round is `/cas:review`, and it needs no other plugin.
@@ -31,6 +31,16 @@ agents. It is not for code diffs or pull requests.
 ```
 /cas:panel docs/my-design.md
 /cas:panel docs/my-design.md, 2 rounds, 4 seats, background in docs/research/
+```
+
+`bakeoff` settles a costly design choice before there is a plan to review: by default 3 agents each
+develop their own approach without seeing the others', an independent judge compares them, and the
+strongest is tested before it counts as chosen. It answers "unresolved" when the evidence isn't
+there. It writes designs, never code, and by default starts 4 agents, or 5 if the designs converge.
+
+```
+/cas:bakeoff how should the phone and the watch sync a workout?
+/cas:bakeoff how do we store drafts offline? 4 candidates, write it to docs/drafts-design.md
 ```
 
 ## Install
