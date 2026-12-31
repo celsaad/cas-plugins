@@ -58,26 +58,15 @@ Wait for its report; your work resumes at step 2. If it comes back without a PR,
 
 Read the diff yourself against the spec first; the report is a claim, the diff is the evidence.
 
-Pin what the reviewers need: the **fixed point** (`git merge-base origin/<default> <PR head>`, as a SHA) and the spec's full text, fetched. Read `AGENTS.md`/`CLAUDE.md` for paths it marks high-risk or gated; each one the diff touches adds its check to the correctness brief by name.
+Then call the Skill tool with `cas:review`, passing the PR, the spec's full text and the user's standing constraints, and telling it that `/cas:ship` called it. It pins the **fixed point**, starts the reviewers and confirms their important findings. Record both SHAs and the agent IDs in the ledger as soon as the reviewers start, and the verdicts, the findings and every copy, theirs or yours, as each is known, then carry on here: its answer is the first round's input, not the end of the run. If it couldn't get a report from a reviewer, stop: a missing lens is not an approval.
 
-Spawn the reviewers yourself (`general-purpose`), in the background, in one message, one per lens. Each does its own reading: a reviewer is a subagent, so a review skill that starts more agents can fail inside it.
-
-- **Standards:** the repo's documented house rules, citing the rule for each breach. Undocumented code smells are nits. Skip what tooling enforces.
-- **Spec:** every decision in the spec is implemented, and nothing was built that it didn't ask for. Quote the spec line for each finding.
-- **Correctness:** behaviour under the diff; edge, error and empty branches; whether each new or changed test goes red against the bug it pins. Give this one `isolation: "worktree"` and have it check out the PR head detached, since it breaks code to see tests go red. Before each later round it discards its edits and checks out the new head. It runs targeted tests only.
-- **Security**, only when the diff touches an attack surface: untrusted input, auth or tenancy, permissions, secrets, dependencies, CI workflows. It looks for exploitable paths the diff opens.
-
-Each brief carries the PR, the head SHA, the fixed point, the spec text and the lens. It asks for findings as `file:line`, a failure scenario and a severity, ending in an explicit _approve_ or _not yet_. **Important** is a defect, a broken house rule or a missed point of the spec; **nit** is anything else. Only important findings block approval. A reviewer that lacks something reports that as a finding. Reviewers skip the slow full build; CI runs it.
-
-When all have reported, **confirm** each important finding before acting on it: trace its failure scenario through the code, or turn it red with a test. A finding is a claim, and fixing a false one adds a defect. One that doesn't hold up is answered with what you checked; one you can neither confirm nor refute goes back to its reviewer once for the evidence, and if still unproven is answered as unconfirmed.
-
-A **round** then gives each finding one disposition:
+A **round** gives each finding one disposition:
 
 - **fix** it (nits only when cheap);
 - **defer** it: collect it for the report. A security weakness already on the default branch goes only in the report to the user, never in the PR body or an issue, since those may be public;
-- **answer** it, with the reason it stands.
+- **answer** it, with the reason it stands. A refuted finding is answered with what was checked, an unconfirmed one as unconfirmed.
 
-Send the fixes back to the implementer (`SendMessage`, same agent, so its worktree and context carry over), or make them yourself in its worktree for small ones. After 1a there is no implementer to message: make them yourself, on the PR's branch. Push them as one commit, and update the PR's Evidence for the gates and tests it touched. Then message each reviewer (same agent) with that commit and every disposition, and ask for a scoped review: a verdict on each open finding, accept or reject on each deferral and answer, and anything the fix commit itself broke. A new finding outside that commit is deferred, unless it is an important defect this PR introduces. A finding is **closed** when its fix is approved, or its reviewer accepts the deferral or answer.
+Send the fixes back to the implementer (`SendMessage`, same agent, so its worktree and context carry over), or make them yourself in its worktree for small ones. After 1a there is no implementer to message: make them yourself, on the PR's branch. Push them as one commit, and update the PR's Evidence for the gates and tests it touched. Then message each reviewer (same agent) with that commit and every disposition, and ask for a scoped review: a verdict on each open finding, accept or reject on each deferral and answer, and anything the fix commit itself broke. A new finding outside that commit is deferred, unless it is an important defect this PR introduces. Confirm each new important finding as `cas:review` does before acting on it. A finding is **closed** when its fix is approved, or its reviewer accepts the deferral or answer.
 
 When a fix turns out to have broken something else, cut the change back to the smallest one that meets the spec instead of patching the patch. When a finding is still open after two rounds, hand its fix to a fresh subagent on the strongest model available, with the ledger, before the third.
 
@@ -114,7 +103,7 @@ If the PR is merge-ready and CodeRabbit is settled, run any reviewer request you
 
 File the deferred findings, except security weaknesses already on the default branch, in the repo's open follow-ups issue, citing this PR (check it is open with `gh issue view N --json state`); with none open, list them and propose where they go.
 
-Then tell the user once:
+Remove the review copies listed in the ledger (`git worktree remove --force` and the branch, for a worktree), and only those. Then tell the user once:
 
 - the PR link, which implementer ran, and whether it is merge-ready on its head commit or what stopped it;
 - what the reviewers and CodeRabbit raised, and what changed for it;

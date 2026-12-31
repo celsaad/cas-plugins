@@ -1,6 +1,6 @@
 {
   "name": "cas",
-  "version": "0.7.0",
-  "description": "Personal workflow skills: ship a change, review a doc with a panel.",
+  "version": "0.8.0",
+  "description": "Personal workflow skills: ship a change, review a change, review a doc with a panel.",
   "author": { "name": "celsaad" }
 }
