@@ -58,7 +58,7 @@ Wait for its report; your work resumes at step 2. If it comes back without a PR,
 
 Read the diff yourself against the spec first; the report is a claim, the diff is the evidence.
 
-Then call the Skill tool with `cas:review`, passing the PR, the spec's full text and the user's standing constraints, and telling it that `/cas:ship` called it. It pins the **fixed point**, starts the reviewers and confirms their important findings. Record both SHAs, the agent IDs and their copies in the ledger as soon as the reviewers start, and the verdicts and findings when they report, then carry on here: its answer is the first round's input, not the end of the run. If it couldn't get a report from a reviewer, stop: a missing lens is not an approval.
+Then call the Skill tool with `cas:review`, passing the PR, the spec's full text and the user's standing constraints, and telling it that `/cas:ship` called it. It pins the **fixed point**, starts the reviewers and confirms their important findings. Record both SHAs and the agent IDs in the ledger as soon as the reviewers start, and the verdicts, the findings and every copy, theirs or yours, as each is known, then carry on here: its answer is the first round's input, not the end of the run. If it couldn't get a report from a reviewer, stop: a missing lens is not an approval.
 
 A **round** gives each finding one disposition:
 
@@ -103,7 +103,7 @@ If the PR is merge-ready and CodeRabbit is settled, run any reviewer request you
 
 File the deferred findings, except security weaknesses already on the default branch, in the repo's open follow-ups issue, citing this PR (check it is open with `gh issue view N --json state`); with none open, list them and propose where they go.
 
-Remove the reviewers' copies listed in the ledger (`git worktree remove --force` and the branch, for a worktree), and only those. Then tell the user once:
+Remove the review copies listed in the ledger (`git worktree remove --force` and the branch, for a worktree), and only those. Then tell the user once:
 
 - the PR link, which implementer ran, and whether it is merge-ready on its head commit or what stopped it;
 - what the reviewers and CodeRabbit raised, and what changed for it;
