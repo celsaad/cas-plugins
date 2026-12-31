@@ -66,17 +66,17 @@ Test the combined design, additions included, not the candidate it came from.
 Then act on what you found:
 
 - **The trace breaks it, or a key assumption is false:** repair the design and run both checks again, once. If it still breaks, go back to step 3 with the next design that breaks no hard constraint, once, with one repair of its own. If that breaks too, or there is none, the outcome is **unresolved**.
-- **An assumption is the user's to ensure** (replacing every old copy, a team agreeing to a rule): ask them to accept it as a condition, and wait. Accepted, it goes beside the outcome wherever you state it. Without an answer, or refused, the outcome is **unresolved**.
+- **An assumption is the user's to ensure** (replacing every old copy, a team agreeing to a rule): ask them to accept it as a condition, and wait. Accepted, it goes beside the outcome wherever you state it. Refused, treat the assumption as false. Without an answer, the outcome is **unresolved**.
 - **An assumption has no evidence either way:** the outcome is **unresolved**. Name what is missing and the cheapest test that would settle it. You may say which design you lean to, but not that it won.
 
 **Done when** the traced case holds and every key assumption is supported or accepted, so the outcome is **chosen**; or the outcome is **unresolved**.
 
 ## 5. Report
 
-Write the result to the file the user named, else to the ledger's folder, so `/cas:panel` can take it from there. It opens with the outcome:
+Write the result to the file the user named, else to the ledger's folder (make it if you stopped early), so `/cas:panel` can take it from there. It opens with the outcome:
 
 - **Chosen:** the design, any condition the user accepted, why it won, what it took from the others, the case you traced, each key assumption with its evidence, and what is still open.
-- **Unresolved** or **incomplete:** what is missing, the cheapest test or decision that would settle it, and the designs still standing, with none described as the winner.
+- **Unresolved** or **incomplete:** what is missing, the cheapest test or decision that would settle it, the designs still standing, with none described as the winner, and what ruled out the others: the proof or the traced case.
 
 Leave out the letters, the scores and the story of the run. If the design depends on fixing a weakness in existing code or systems, state the requirement neutrally.
 
